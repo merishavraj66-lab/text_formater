@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SayIt / Cadence — Hybrid Human Communication Workflow</title>
+<style>
+  :root {
+    --bg-base: #070b14;
+    --surface: rgba(17, 25, 40, 0.76);
+    --surface-solid: #111928;
+    --border: rgba(148, 163, 184, 0.16);
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #818cf8;
+    --accent-3: #2dd4bf;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --radius: 16px;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Organic Ambient Background */
+  .ambient-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 0%, #0f172a 0%, #060911 100%);
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.35;
+    animation: drift 24s infinite alternate ease-in-out;
+  }
+
+  .orb-1 { width: 520px; height: 520px; background: radial-gradient(circle, #0284c7, transparent 70%); top: -120px; left: -100px; }
+  .orb-2 { width: 480px; height: 480px; background: radial-gradient(circle, #4f46e5, transparent 70%); bottom: -140px; right: -80px; animation-delay: -8s; }
+  .orb-3 { width: 360px; height: 360px; background: radial-gradient(circle, #0d9488, transparent 70%); top: 45%; left: 45%; opacity: 0.22; animation-delay: -14s; }
+
+  @keyframes drift {
+    0% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(45px, 30px) scale(1.07); }
+    100% { transform: translate(-35px, 55px) scale(0.95); }
+  }
+
+  .container {
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 20px 16px 72px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding: 16px 20px;
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  }
+
+  .brand h1 {
+    font-size: 1.4rem;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .live-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--success);
+    box-shadow: 0 0 10px var(--success);
+  }
+
+  .badge {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: rgba(56, 189, 248, 0.14);
+    color: var(--accent);
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+
+  .brand p {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 2px;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip-btn {
+    background: rgba(15, 23, 42, 0.75);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s var(--ease-spring);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .chip-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .chip-btn.ai-ready {
+    border-color: var(--success);
+    color: var(--success);
+    background: rgba(52, 211, 153, 0.1);
+  }
+
+  /* Saved People Quick Bar */
+  .people-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+
+  .bar-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .person-chip {
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: var(--text);
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+
+  .person-chip:hover {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--accent);
+  }
+
+  /* Scenarios Ribbon */
+  .scenarios-bar {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+
+  .scenario-pill {
+    white-space: nowrap;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.79rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .scenario-pill:hover {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  /* Drawers */
+  .drawer {
+    display: none;
+    margin-bottom: 18px;
+    animation: slideDown 0.22s var(--ease-spring);
+  }
+
+  .drawer.open { display: block; }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .glass-panel {
+    background: var(--surface);
+    backdrop-filter: blur(18px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+  }
+
+  .glass-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(480px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(56, 189, 248, 0.06), transparent 40%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .glass-panel:hover::before { opacity: 1; }
+
+  /* Grid Layout */
+  .layout {
+    display: grid;
+    grid-template-columns: 1.05fr 1.15fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 940px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  .pipeline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .step {
+    position: relative;
+    padding-left: 34px;
+  }
+
+  .step::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 26px;
+    bottom: -16px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), rgba(148, 163, 184, 0.14));
+  }
+
+  .step:last-of-type::before { display: none; }
+
+  .step-num {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.95);
+    border: 2px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step-title {
+    font-size: 0.9rem;
+    font-weight: 650;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .step-hint {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .pill {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.16s ease;
+  }
+
+  .pill:hover { border-color: rgba(148, 163, 184, 0.45); color: var(--text); }
+  .pill.active {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .input-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 9px;
+  }
+
+  .input-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 9px;
+  }
+
+  @media (max-width: 600px) {
+    .input-row-3, .input-row-2 { grid-template-columns: 1fr; }
+  }
+
+  input[type="text"], input[type="password"], textarea, select {
+    width: 100%;
+    background: rgba(9, 14, 26, 0.82);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  .textarea-wrap { position: relative; }
+  textarea { resize: vertical; min-height: 70px; padding-right: 38px; }
+
+  .mic-btn {
+    position: absolute;
+    right: 8px;
+    bottom: 9px;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: rgba(30, 41, 59, 0.9);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+
+  .mic-btn.recording {
+    border-color: var(--danger);
+    color: var(--danger);
+  }
+
+  .dials-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 9px;
+  }
+
+  .dial-box {
+    background: rgba(9, 14, 26, 0.72);
+    border: 1px solid var(--border);
+    padding: 9px 11px;
+    border-radius: 9px;
+  }
+
+  .dial-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    margin-bottom: 5px;
+    color: var(--text-muted);
+  }
+
+  .dial-header .val { color: var(--accent); font-weight: 600; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  .toggles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .toggle-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(9, 14, 26, 0.72);
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    border-radius: 9px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+
+  .action-bar {
+    display: flex;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    color: #060b14;
+    border: none;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 750;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.2s ease;
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.25);
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(56, 189, 248, 0.35); }
+  .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+
+  /* Right Output Stack */
+  .output-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .advisor-banner {
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: #fde68a;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 0.81rem;
+    display: none;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .advisor-banner.show { display: flex; }
+
+  .telemetry-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 15px;
+    font-size: 0.78rem;
+  }
+
+  .telemetry-metrics { display: flex; gap: 12px; flex-wrap: wrap; }
+  .metric { color: var(--text-muted); }
+  .metric strong { color: var(--success); }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 9px;
+    gap: 8px;
+  }
+
+  .card-title {
+    font-size: 0.84rem;
+    font-weight: 750;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .card-sub { font-size: 0.76rem; color: var(--text-muted); }
+
+  .psych-pill {
+    font-size: 0.72rem;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    color: var(--success);
+    white-space: nowrap;
+  }
+
+  .subject-box {
+    background: rgba(9, 14, 26, 0.72);
+    border: 1px dashed var(--border);
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    margin-bottom: 9px;
+  }
+
+  .subject-box span { color: var(--text-muted); font-weight: 600; margin-right: 6px; }
+
+  .message-body {
+    background: rgba(9, 14, 26, 0.84);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    color: var(--text);
+    outline: none;
+    min-height: 82px;
+  }
+
+  .message-body:focus { border-color: var(--accent); }
+
+  .refine-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+  }
+
+  .refine-tag {
+    background: rgba(129, 140, 248, 0.12);
+    border: 1px solid rgba(129, 140, 248, 0.28);
+    color: #c7d2fe;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .refine-tag:hover { background: rgba(129, 140, 248, 0.25); }
+
+  .card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px solid rgba(148, 163, 184, 0.1);
+  }
+
+  .btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .mini-btn {
+    background: rgba(15, 23, 42, 0.88);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 0.77rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s ease;
+  }
+
+  .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mini-btn.copied { border-color: var(--success); color: var(--success); }
+
+  .dna-badges { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .dna-badge {
+    background: rgba(45, 212, 191, 0.12);
+    border: 1px solid rgba(45, 212, 191, 0.35);
+    color: var(--accent-3);
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-size: 0.76rem;
+  }
+</style>
+</head>
+
+<body>
+    
+
+  <div class="ambient-canvas">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1><span class="live-dot"></span> SayIt <span class="badge">Hybrid AI + Workflow Engine</span></h1>
+        <p>10-second messaging workflow: saved contacts, cultural dialects, follow-up ladders & optional live AI brain.</p>
+      </div>
+      <div class="header-actions">
+        <button <button class="chip-btn" id="btnAiSettings" style="display:none;" onclick="toggleDrawer('aiDrawer')">⚡ AI Brain: <span id="aiModeBadge">Offline Fast</span></button>
+        <button class="chip-btn" onclick="toggleDrawer('voiceDrawer')">🧬 Voice DNA</button>
+        <button class="chip-btn" onclick="toggleDrawer('peopleDrawer')">👤 Save Person</button>
+        <button class="chip-btn" onclick="shufflePhrasing()">🎲 Shuffle</button>
+      </div>
+    </header>
+
+    <!-- SAVED PEOPLE BAR -->
+    <div class="people-bar" id="peopleBar">
+      <span class="bar-label">Quick People:</span>
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- DRAWER 1: AI MODEL CONNECTION (GROQ / GEMINI / LOCAL OLLAMA) -->
+    <div class="glass-panel drawer" id="aiDrawer">
+      <div class="step-title">
+        ⚡ Connect Real AI Model (Solves Grammar, Any Scenario & Complex Replies)
+        <span class="step-hint">Uses your fine-tuned Ollama model or free Groq/OpenAI-compatible API; falls back to offline rules automatically</span>
+      </div>
+      <div class="input-row-3">
+        <div>
+          <label style="font-size:0.75rem; color:var(--text-muted);">Provider / Endpoint</label>
+          <select id="aiProvider" onchange="updateAiPresets()">
+            <option value="offline">Offline Smart Rules (Zero API Needed)</option>
+            <option value="groq">Groq Cloud API (Free & Instant)</option>
+            <option value="ollama">Local Fine-Tuned Model (Ollama localhost:11434)</option>
+            <option value="custom">Custom OpenAI-Compatible URL</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.75rem; color:var(--text-muted);">API Endpoint URL</label>
+          <input type="text" id="aiEndpoint" value="https://api.groq.com/openai/v1/chat/completions" />
+        </div>
+        <div>
+          <label style="font-size:0.75rem; color:var(--text-muted);">Model Name</label>
+          <input type="text" id="aiModel" value="llama-3.3-70b-versatile" />
+        </div>
+      </div>
+      <div class="input-row-2" style="margin-top:10px;">
+        <div>
+          <label style="font-size:0.75rem; color:var(--text-muted);">API Key (Stored locally in your browser only; leave blank for Ollama)</label>
+          <input type="password" id="aiApiKey" placeholder="gsk_... or sk-..." oninput="saveAiConfig()" />
+        </div>
+        <div style="display:flex; align-items:flex-end; gap:8px;">
+          <button class="btn-primary" style="padding:9px 14px;" onclick="saveAiConfig(); generateAll();">✨ Save & Generate with AI</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DRAWER 2: DEEP VOICE FINGERPRINT -->
+    <div class="glass-panel drawer" id="voiceDrawer">
+      <div class="step-title">
+        🧬 Deep Voice DNA Extractor
+        <span class="step-hint">Extracts your greeting, sentence length, transition words & emojis</span>
+      </div>
+      <textarea id="voiceSampleInput" style="min-height:64px;" placeholder="Paste 2-3 real texts or emails you sent recently..." oninput="analyzeVoiceFingerprint()"></textarea>
+      <div class="dna-badges" id="dnaBadges">
+        <span class="dna-badge">Standard Caps</span>
+        <span class="dna-badge">Natural Sentence Rhythm</span>
+      </div>
+    </div>
+
+    <!-- DRAWER 3: SAVE PERSON TO WORKFLOW -->
+    <div class="glass-panel drawer" id="peopleDrawer">
+      <div class="step-title">
+        👤 Save Frequent Contact (1-Click Pre-Fill for Mail & WhatsApp)
+        <span class="step-hint">Never look up their email or phone number again</span>
+      </div>
+      <div class="input-row-3">
+        <input type="text" id="savePersonName" placeholder="Name (e.g., Dr. Verma - HOD)" />
+        <input type="text" id="savePersonEmail" placeholder="Email (e.g., hod.cse@college.edu)" />
+        <input type="text" id="savePersonPhone" placeholder="WhatsApp with country code (e.g., 919876543210)" />
+      </div>
+      <div style="margin-top:10px; display:flex; justify-content:flex-end;">
+        <button class="btn-primary" style="max-width:220px; padding:9px 14px;" onclick="savePersonContact()">+ Save Contact</button>
+      </div>
+    </div>
+
+    <!-- NICHE SCENARIOS (STUDENT + WORK + EVERYDAY) -->
+    <div class="scenarios-bar">
+      <button class="scenario-pill" onclick="loadPreset('hodAttendance')">🎓 Attendance Condonation (HOD)</button>
+      <button class="scenario-pill" onclick="loadPreset('deadlineExt')">📚 Assignment / Project Extension</button>
+      <button class="scenario-pill" onclick="loadPreset('hrFollowUp')">💼 Internship HR Follow-Up</button>
+      <button class="scenario-pill" onclick="loadPreset('sickLeave')">🤒 Sick Leave to Manager</button>
+      <button class="scenario-pill" onclick="loadPreset('groupLate')">🍕 Running Late (Group Chat)</button>
+      <button class="scenario-pill" onclick="loadPreset('declinePolitely')">🛑 Say No Without Guilt</button>
+    </div>
+
+    <div class="layout">
+      <!-- LEFT: WORKFLOW PIPELINE -->
+      <div class="glass-panel spotlight-card">
+        <div class="pipeline-list">
+          <!-- STEP 1 -->
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-title">
+              Recipient & Cultural Dialect
+              <span class="step-hint">Fixes tone mismatch</span>
+            </div>
+            <div class="pill-group" id="recipientGroup">
+              <div class="pill active" data-val="official">Official / Professor / Boss</div>
+              <div class="pill" data-val="colleague">Colleague / Teammate</div>
+              <div class="pill" data-val="friend">Close Friend</div>
+              <div class="pill" data-val="group">Group Chat</div>
+            </div>
+            <div class="input-row-3">
+              <input type="text" id="recipientName" placeholder="Their Name / Title" value="Dr. Verma" oninput="runOfflinePipeline()" />
+              <input type="text" id="senderName" placeholder="Your Name & Roll/Role" value="Rishav" oninput="runOfflinePipeline()" />
+              <select id="dialectSelect" onchange="runOfflinePipeline()">
+                <option value="indianAcademic">🇮🇳 Indian Formal / Academic (Sir/Ma'am)</option>
+                <option value="globalModern">🌍 Global Modern Workplace</option>
+                <option value="desiGroup">💬 Desi Casual / Hinglish-Friendly</option>
+                <option value="genzText">⚡ Gen-Z Ultra-Casual</option>
+              </select>
+            </div>
+            <div class="input-row-2">
+              <input type="text" id="recipientEmail" placeholder="Recipient Email (optional, for 1-click Mail)" />
+              <input type="text" id="recipientPhone" placeholder="WhatsApp Number e.g. 9198... (optional)" />
+            </div>
+          </div>
+
+          <!-- STEP 2 -->
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-title">
+              Channel & Thread Context
+              <span class="step-hint">Paste what you're replying to</span>
+            </div>
+            <div class="pill-group" id="channelGroup" style="margin-bottom:9px;">
+              <div class="pill active" data-val="email">Formal Email</div>
+              <div class="pill" data-val="slack">Slack / Teams</div>
+              <div class="pill" data-val="groupText">WhatsApp / Group</div>
+              <div class="pill" data-val="dm">1-on-1 DM</div>
+            </div>
+            <input type="text" id="replyingToInput" placeholder="📩 Replying to (optional): paste their message or question here..." oninput="runOfflinePipeline()" />
+          </div>
+
+          <!-- STEP 3 -->
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-title">
+              Your Real Condition / Situation
+              <span class="step-hint">Messy input welcome</span>
+            </div>
+            <div class="textarea-wrap">
+              <textarea id="conditionInput" oninput="runOfflinePipeline()" placeholder="Explain what happened...">I was down with viral fever for the last two days and missed the morning lab sessions, though I have my medical certificate ready.</textarea>
+              <button class="mic-btn" id="micCond" onclick="dictate('conditionInput', 'micCond')" title="Voice input">🎙️</button>
+            </div>
+          </div>
+
+          <!-- STEP 4 -->
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-title">
+              What Do You Need Them To Do?
+              <span class="step-hint">Auto-normalized grammar</span>
+            </div>
+            <div class="textarea-wrap">
+              <textarea id="actionInput" style="min-height:58px;" oninput="runOfflinePipeline()" placeholder="e.g., Approve my attendance condonation...">Grant me attendance condonation for those two days so I stay eligible for the lab exam.</textarea>
+              <button class="mic-btn" id="micAct" onclick="dictate('actionInput', 'micAct')" title="Voice input">🎙️</button>
+            </div>
+          </div>
+
+          <!-- STEP 5 -->
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-title">
+              Tactile Dials & Guardrails
+            </div>
+            <div class="dials-grid">
+              <div class="dial-box">
+                <div class="dial-header"><span>Warmth</span><span class="val" id="warmthLabel">Balanced</span></div>
+                <input type="range" id="warmthSlider" min="1" max="3" value="2" oninput="runOfflinePipeline()" />
+              </div>
+              <div class="dial-box">
+                <div class="dial-header"><span>Length</span><span class="val" id="brevityLabel">Natural</span></div>
+                <input type="range" id="brevitySlider" min="1" max="3" value="2" oninput="runOfflinePipeline()" />
+              </div>
+            </div>
+            <div class="toggles">
+              <label class="toggle-item"><input type="checkbox" id="optContractions" checked onchange="runOfflinePipeline()" /> Natural contractions</label>
+              <label class="toggle-item"><input type="checkbox" id="optStripCliches" checked onchange="runOfflinePipeline()" /> Purge AI clichés</label>
+              <label class="toggle-item"><input type="checkbox" id="optAcknowledge" checked onchange="runOfflinePipeline()" /> Own inconvenience</label>
+              <label class="toggle-item"><input type="checkbox" id="optLowFriction" checked onchange="runOfflinePipeline()" /> Low-pressure exit</label>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button class="btn-primary" id="generateBtn" onclick="generateAll()">⚡ Write Message</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: OUTPUTS + ADVISOR + FOLLOW-UP LADDER -->
+      <div class="output-stack">
+        <!-- TONE & RISK ADVISOR -->
+        <div class="advisor-banner" id="advisorBanner">
+          <span>⚠️</span>
+          <span id="advisorText"></span>
+        </div>
+
+        <div class="glass-panel telemetry-bar">
+          <div class="telemetry-metrics">
+            <div class="metric">⚙️ Engine: <strong id="activeEngineLabel">Offline Clause Engine</strong></div>
+            <div class="metric">⏱️ Read Time: <strong id="readTime">6s</strong></div>
+            <div class="metric">🛡️ Clichés Purged: <strong id="clicheCount">0</strong></div>
+          </div>
+          <span style="color:var(--text-muted); font-size:0.74rem;">Editable live</span>
+        </div>
+
+        <!-- CARD A -->
+        <div class="glass-panel spotlight-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Option A — Primary Balanced Draft</div>
+              <div class="card-sub">Best default structure for your selected dialect & recipient</div>
+            </div>
+            <span class="psych-pill" id="psychA">High Clarity • Respectful</span>
+          </div>
+          <div class="subject-box" id="subjBoxA"><span>Subject:</span><strong id="subjA"></strong></div>
+          <div class="message-body" id="bodyA" contenteditable="true"></div>
+          <div class="refine-strip">
+            <button class="refine-tag" onclick="quickRefine('A', 'shorter')">✂️ Make Shorter</button>
+            <button class="refine-tag" onclick="quickRefine('A', 'softer')">🌿 Softer Tone</button>
+            <button class="refine-tag" onclick="quickRefine('A', 'hinglish')">🇮🇳 Hinglish Mix</button>
+            <button class="refine-tag" onclick="loadFollowUp('A', 2)">🪜 Day +2 Nudge</button>
+            <button class="refine-tag" onclick="loadFollowUp('A', 5)">🪜 Day +5 Final Check</button>
+          </div>
+          <div class="card-actions">
+            <span class="step-hint">✎ Click text to edit</span>
+            <div class="btn-group">
+              <button class="mini-btn" onclick="copyText('A', this)">📋 Copy</button>
+              <button class="mini-btn" onclick="openMail('A')">✉️ Mail</button>
+              <button class="mini-btn" onclick="openWhatsApp('A')">💬 WhatsApp</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD B -->
+        <div class="glass-panel spotlight-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Option B — Crisp & Busy-Reader Ready</div>
+              <div class="card-sub">Gets straight to the ask in under 4 seconds</div>
+            </div>
+            <span class="psych-pill" id="psychB">Ultra Scannable</span>
+          </div>
+          <div class="subject-box" id="subjBoxB"><span>Subject:</span><strong id="subjB"></strong></div>
+          <div class="message-body" id="bodyB" contenteditable="true"></div>
+          <div class="refine-strip">
+            <button class="refine-tag" onclick="quickRefine('B', 'shorter')">✂️ Make Shorter</button>
+            <button class="refine-tag" onclick="quickRefine('B', 'softer')">🌿 Softer Tone</button>
+            <button class="refine-tag" onclick="loadFollowUp('B', 2)">🪜 Day +2 Nudge</button>
+          </div>
+          <div class="card-actions">
+            <span class="step-hint">✎ Click text to edit</span>
+            <div class="btn-group">
+              <button class="mini-btn" onclick="copyText('B', this)">📋 Copy</button>
+              <button class="mini-btn" onclick="openMail('B')">✉️ Mail</button>
+              <button class="mini-btn" onclick="openWhatsApp('B')">💬 WhatsApp</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD C -->
+        <div class="glass-panel spotlight-card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Option C — High Empathy & Rapport</div>
+              <div class="card-sub">Extra warmth for sensitive requests or team coordination</div>
+            </div>
+            <span class="psych-pill" id="psychC">Warm Rapport</span>
+          </div>
+          <div class="subject-box" id="subjBoxC"><span>Subject:</span><strong id="subjC"></strong></div>
+          <div class="message-body" id="bodyC" contenteditable="true"></div>
+          <div class="refine-strip">
+            <button class="refine-tag" onclick="quickRefine('C', 'shorter')">✂️ Make Shorter</button>
+            <button class="refine-tag" onclick="quickRefine('C', 'hinglish')">🇮🇳 Hinglish Mix</button>
+            <button class="refine-tag" onclick="loadFollowUp('C', 2)">🪜 Day +2 Nudge</button>
+          </div>
+          <div class="card-actions">
+            <span class="step-hint">✎ Click text to edit</span>
+            <div class="btn-group">
+              <button class="mini-btn" onclick="copyText('C', this)">📋 Copy</button>
+              <button class="mini-btn" onclick="openMail('C')">✉️ Mail</button>
+              <button class="mini-btn" onclick="openWhatsApp('C')">💬 WhatsApp</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // Spotlight cursor glow
+  document.addEventListener('mousemove', e => {
+    document.querySelectorAll('.spotlight-card').forEach(card => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+    });
+  });
+
+  let state = {
+    recipient: 'official',
+    channel: 'email',
+    seed: 0,
+    dna: { active: false, lowercaseStart: false, greetingWord: null, emojis: [], fillerWord: null }
+  };
+
+  // Pill Listeners
+  document.querySelectorAll('#recipientGroup .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('#recipientGroup .pill').forEach(el => el.classList.remove('active'));
+      p.classList.add('active');
+      state.recipient = p.dataset.val;
+      runOfflinePipeline();
+    });
+  });
+
+  document.querySelectorAll('#channelGroup .pill').forEach(p => {
+    p.addEventListener('click', () => {
+      document.querySelectorAll('#channelGroup .pill').forEach(el => el.classList.remove('active'));
+      p.classList.add('active');
+      state.channel = p.dataset.val;
+      runOfflinePipeline();
+    });
+  });
+
+  function toggleDrawer(id) {
+    document.getElementById(id).classList.toggle('open');
+  }
+
+  // AI Configuration Management
+  function updateAiPresets() {
+    const prov = document.getElementById('aiProvider').value;
+    const ep = document.getElementById('aiEndpoint');
+    const mod = document.getElementById('aiModel');
+    if (prov === 'groq') {
+      ep.value = 'https://api.groq.com/openai/v1/chat/completions';
+      mod.value = 'llama-3.3-70b-versatile';
+    } else if (prov === 'ollama') {
+      ep.value = 'http://localhost:11434/v1/chat/completions';
+      mod.value = 'cadence';
+    }
+    saveAiConfig();
+  }
+
+  function saveAiConfig() {
+    const cfg = {
+      provider: document.getElementById('aiProvider').value,
+      endpoint: document.getElementById('aiEndpoint').value.trim(),
+      model: document.getElementById('aiModel').value.trim(),
+      apiKey: document.getElementById('aiApiKey').value.trim()
+    };
+    localStorage.setItem('sayit_ai_cfg', JSON.stringify(cfg));
+    const badge = document.getElementById('aiModeBadge');
+    const btn = document.getElementById('btnAiSettings');
+    if (cfg.provider !== 'offline' && (cfg.apiKey || cfg.provider === 'ollama')) {
+      badge.textContent = `${cfg.provider.toUpperCase()} Live`;
+      btn.classList.add('ai-ready');
+    } else {
+      badge.textContent = 'Offline Fast';
+      btn.classList.remove('ai-ready');
+    }
+  }
+
+  function loadAiConfig() {
+    const saved = JSON.parse(localStorage.getItem('sayit_ai_cfg') || 'null');
+    if (saved) {
+      document.getElementById('aiProvider').value = saved.provider || 'offline';
+      document.getElementById('aiEndpoint').value = saved.endpoint || 'https://api.groq.com/openai/v1/chat/completions';
+      document.getElementById('aiModel').value = saved.model || 'llama-3.3-70b-versatile';
+      document.getElementById('aiApiKey').value = saved.apiKey || '';
+      saveAiConfig();
+    }
+  }
+
+  // Saved Contacts (Workflow Speed)
+  const defaultContacts = [
+    { name: "Dr. Verma (HOD)", email: "hod.cse@university.edu", phone: "", recipient: "official", dialect: "indianAcademic", channel: "email" },
+    { name: "Project Team", email: "", phone: "", recipient: "group", dialect: "desiGroup", channel: "groupText" }
+  ];
+
+  function getContacts() {
+    return JSON.parse(localStorage.getItem('sayit_contacts') || JSON.stringify(defaultContacts));
+  }
+
+  function savePersonContact() {
+    const name = document.getElementById('savePersonName').value.trim();
+    if (!name) return;
+    const contacts = getContacts();
+    contacts.unshift({
+      name,
+      email: document.getElementById('savePersonEmail').value.trim(),
+      phone: document.getElementById('savePersonPhone').value.trim().replace(/\D/g, ''),
+      recipient: state.recipient,
+      dialect: document.getElementById('dialectSelect').value,
+      channel: state.channel
+    });
+    localStorage.setItem('sayit_contacts', JSON.stringify(contacts.slice(0, 10)));
+    document.getElementById('savePersonName').value = '';
+    document.getElementById('savePersonEmail').value = '';
+    document.getElementById('savePersonPhone').value = '';
+    renderContacts();
+  }
+
+  function renderContacts() {
+    const bar = document.getElementById('peopleBar');
+    const contacts = getContacts();
+    bar.innerHTML = `<span class="bar-label">Quick People:</span>` + contacts.map((c, idx) => `
+      <div class="person-chip" onclick="selectContact(${idx})">👤 ${c.name}</div>
+    `).join('');
+  }
+
+  function selectContact(idx) {
+    const c = getContacts()[idx];
+    if (!c) return;
+    document.getElementById('recipientName').value = c.name.split('(')[0].trim();
+    document.getElementById('recipientEmail').value = c.email || '';
+    document.getElementById('recipientPhone').value = c.phone || '';
+    document.getElementById('dialectSelect').value = c.dialect || 'indianAcademic';
+    state.recipient = c.recipient || 'official';
+    state.channel = c.channel || 'email';
+    document.querySelectorAll('#recipientGroup .pill').forEach(el => el.classList.toggle('active', el.dataset.val === state.recipient));
+    document.querySelectorAll('#channelGroup .pill').forEach(el => el.classList.toggle('active', el.dataset.val === state.channel));
+    runOfflinePipeline();
+  }
+
+  // Deep Voice DNA Extractor
+  function analyzeVoiceFingerprint() {
+    const sample = document.getElementById('voiceSampleInput').value.trim();
+    const badgesEl = document.getElementById('dnaBadges');
+    if (!sample) {
+      state.dna.active = false;
+      badgesEl.innerHTML = `<span class="dna-badge">Standard Caps</span><span class="dna-badge">Natural Rhythm</span>`;
+      runOfflinePipeline();
+      return;
+    }
+    state.dna.active = true;
+    state.dna.lowercaseStart = /^[a-z]/.test(sample);
+    const greetMatch = sample.match(/^(hey|yo|hi|hello|bhai|bro)\b/i);
+    state.dna.greetingWord = greetMatch ? greetMatch[1] : null;
+    const emojiMatches = sample.match(/[\u{1F300}-\u{1F6FF}\u{2600}-\u{26FF}]/gu) || [];
+    state.dna.emojis = [...new Set(emojiMatches)].slice(0, 3);
+    const fillerMatch = sample.match(/\b(honestly|basically|btw|quick thing|actually)\b/i);
+    state.dna.fillerWord = fillerMatch ? fillerMatch[1].toLowerCase() : null;
+
+    badgesEl.innerHTML = `
+      <span class="dna-badge">${state.dna.lowercaseStart ? 'Lowercase Start' : 'Title Caps'}</span>
+      ${state.dna.greetingWord ? `<span class="dna-badge">Greeting: "${state.dna.greetingWord}"</span>` : ''}
+      ${state.dna.fillerWord ? `<span class="dna-badge">Habit Word: "${state.dna.fillerWord}"</span>` : ''}
+      ${state.dna.emojis.length ? `<span class="dna-badge">Emojis: ${state.dna.emojis.join(' ')}</span>` : ''}
+    `;
+    runOfflinePipeline();
+  }
+
+  // Presets
+  const presets = {
+    hodAttendance: {
+      recipient: 'official', channel: 'email', dialect: 'indianAcademic',
+      recipientName: 'Dr. Verma', senderName: 'Rishav (26BCE1042)',
+      replyingTo: '',
+      condition: 'I was down with viral fever for the last two days and missed the lab sessions, though I have my medical certificate ready.',
+      action: 'Grant me attendance condonation for those two days so I stay eligible for the lab exam.'
+    },
+    deadlineExt: {
+      recipient: 'official', channel: 'email', dialect: 'indianAcademic',
+      recipientName: 'Prof. Nair', senderName: 'Rishav',
+      replyingTo: 'Reminder: Final project report is due tonight at 11:59 PM.',
+      condition: 'Our team hit a hardware sensor issue during final testing and we want to include accurate readings rather than rushed data.',
+      action: 'Allow us a 24-hour extension until tomorrow evening to submit the complete report.'
+    },
+    hrFollowUp: {
+      recipient: 'official', channel: 'email', dialect: 'globalModern',
+      recipientName: 'Ananya', senderName: 'Rishav',
+      replyingTo: '',
+      condition: 'I submitted my backend assignment for the Summer SWE Internship last week and wanted to check in on the review timeline.',
+      action: 'Let me know if there are any updates on the next interview round.'
+    },
+    sickLeave: {
+      recipient: 'official', channel: 'slack', dialect: 'globalModern',
+      recipientName: 'Karthik', senderName: 'Rishav',
+      replyingTo: '',
+      condition: 'I woke up with a severe migraine and fever and cannot look at a screen today.',
+      action: 'Approve my sick leave for today; I will catch up on the sprint tasks tomorrow morning.'
+    },
+    groupLate: {
+      recipient: 'group', channel: 'groupText', dialect: 'desiGroup',
+      recipientName: 'Everyone', senderName: 'Rishav',
+      replyingTo: 'Where are you guys? We reached the gate.',
+      condition: 'Stuck in crazy traffic near the main junction, will take another 20 mins.',
+      action: 'Go ahead and grab seats and order starters without me.'
+    },
+    declinePolitely: {
+      recipient: 'friend', channel: 'dm', dialect: 'desiGroup',
+      recipientName: 'Aarav', senderName: 'Rishav',
+      replyingTo: 'Bro free tonight? Let us go out for dinner.',
+      condition: 'Have an early lab tomorrow and pending DSA prep tonight.',
+      action: 'Take a rain check for tonight and catch up after classes on Friday.'
+    }
+  };
+
+  function loadPreset(key) {
+    const p = presets[key];
+    state.recipient = p.recipient;
+    state.channel = p.channel;
+    document.querySelectorAll('#recipientGroup .pill').forEach(el => el.classList.toggle('active', el.dataset.val === p.recipient));
+    document.querySelectorAll('#channelGroup .pill').forEach(el => el.classList.toggle('active', el.dataset.val === p.channel));
+    document.getElementById('dialectSelect').value = p.dialect;
+    document.getElementById('recipientName').value = p.recipientName;
+    document.getElementById('senderName').value = p.senderName;
+    document.getElementById('replyingToInput').value = p.replyingTo;
+    document.getElementById('conditionInput').value = p.condition;
+    document.getElementById('actionInput').value = p.action;
+    runOfflinePipeline();
+  }
+
+  function shufflePhrasing() {
+    state.seed = (state.seed + 1) % 6;
+    runOfflinePipeline();
+  }
+
+  // Grammar & Clause Normalizer (Closes Loophole #1)
+  function normalizeActionClause(rawAction) {
+    let a = rawAction.trim();
+    // Strip redundant leading modal verbs so "Could you please [action]" never doubles up
+    a = a.replace(/^(please\s+)?(could you|can you|would you|i need you to|i want you to|kindly)\s+/i, '');
+    a = a.replace(/^(i need to|i want to)\s+/i, 'let me ');
+    if (a && !/[.!?]$/.test(a)) a += '.';
+    return a;
+  }
+
+  function cleanText(raw, useContractions, stripCliches) {
+    let text = raw.trim();
+    let purged = 0;
+    if (!text) return { text: '', purged: 0 };
+
+    if (stripCliches) {
+      const rules = [
+        [/hope this (email |message )?finds you well[.,!]?/gi, ''],
+        [/kindly revert( back)?/gi, 'let me know'],
+        [/do the needful/gi, 'take care of this'],
+        [/per my last email/gi, 'as mentioned earlier'],
+        [/in order to/gi, 'to'],
+        [/at your earliest convenience/gi, 'when you get a chance'],
+        [/delve into/gi, 'look into']
+      ];
+      rules.forEach(([rx, rep]) => {
+        if (rx.test(text)) purged++;
+        text = text.replace(rx, rep);
+      });
+    }
+
+    if (useContractions) {
+      text = text
+        .replace(/\bI am\b/g, "I'm").replace(/\bI will\b/g, "I'll").replace(/\bI have\b/g, "I've")
+        .replace(/\bwill not\b/gi, "won't").replace(/\bcannot\b/gi, "can't").replace(/\bdo not\b/gi, "don't");
+    } else {
+      text = text
+        .replace(/\bI'm\b/g, "I am").replace(/\bI'll\b/g, "I will").replace(/\bI've\b/g, "I have")
+        .replace(/\bwon't\b/gi, "will not").replace(/\bcan't\b/gi, "cannot").replace(/\bdon't\b/gi, "do not");
+    }
+
+    text = text.replace(/\s+/g, ' ').trim();
+    if (text && !/[.!?]$/.test(text)) text += '.';
+    return { text, purged };
+  }
+
+  function lowerFirst(s) {
+    if (!s || /^I(\b|')/.test(s)) return s;
+    return s.charAt(0).toLowerCase() + s.slice(1);
+  }
+
+  function upperFirst(s) {
+    return s ? s.charAt(0).toUpperCase() + s.slice(1) : '';
+  }
+
+  // Reply Context Scanner (Closes Loophole #3)
+  function buildReplyAck(replyText, dialect) {
+    if (!replyText.trim()) return '';
+    const t = replyText.toLowerCase();
+    if (dialect === 'indianAcademic') {
+      if (t.includes('due') || t.includes('deadline') || t.includes('reminder')) return 'Thank you for the reminder regarding the deadline. ';
+      if (t.includes('?')) return 'Thank you for reaching out. ';
+      return 'With reference to your message, ';
+    }
+    if (t.includes('where') || t.includes('reach')) return 'Just saw your message! ';
+    if (t.includes('free') || t.includes('tonight') || t.includes('plan')) return 'Thanks for asking! ';
+    if (t.includes('due') || t.includes('deadline')) return 'Thanks for the reminder on this—';
+    return 'Thanks for the message—';
+  }
+
+  // Tone & Risk Advisor (Closes Loophole #7)
+  function runToneAdvisor(cond, dialect, recipient) {
+    const banner = document.getElementById('advisorBanner');
+    const textEl = document.getElementById('advisorText');
+    const c = cond.toLowerCase();
+
+    if (recipient === 'official' && (c.includes('overslept') || c.includes('forgot') || c.includes('lazy') || c.includes('bored'))) {
+      banner.classList.add('show');
+      textEl.textContent = 'Advisor Tip: Avoid mentioning "overslept" or "forgot" to a professor or boss—frame it around taking responsibility and giving a concrete time you will complete it.';
+    } else if (dialect === 'desiGroup' && recipient === 'official') {
+      banner.classList.add('show');
+      textEl.textContent = 'Advisor Tip: You selected "Desi Casual / Hinglish" for an Official recipient. Switch dialect to "Indian Formal / Academic" if mailing a HOD or HR.';
+    } else {
+      banner.classList.remove('show');
+    }
+  }
+
+  // Expanded Dialect-Aware Phrase Banks (Closes Loopholes #2 & #4)
+  const dialectBanks = {
+    indianAcademic: {
+      greetings: ["Respected {name},", "Dear {name},", "Respected Sir/Ma'am,"],
+      openers: ["I am writing to inform you that", "I would like to bring to your notice that", "With due respect, I wanted to update you that", "I am reaching out regarding a situation where", "Kindly note that", "I wanted to request your consideration as"],
+      bridges: ["Therefore, I kindly request you to", "I would be grateful if you could", "Hence, please", "In view of this, kindly", "I humbly request you to", "Could you please"],
+      inconvenience: ["I sincerely apologize for any inconvenience caused.", "Sorry for the inconvenience on this.", "I regret the disruption caused."],
+      lowFriction: ["I have attached the relevant details for your reference.", "Thank you for your time and understanding.", "Please let me know if any additional details are needed."],
+      signoffs: ["Thanking you,\n{sender}", "Warm regards,\n{sender}", "Yours sincerely,\n{sender}"]
+    },
+    globalModern: {
+      greetings: ["Hi {name},", "Hello {name},", "Hi {name} —"],
+      openers: ["Wanted to give you a quick update:", "Reaching out with a quick heads-up—", "Just flagging a quick update on my end:", "Wanted to loop you in early:", "Quick note to let you know that", "Sharing a brief update:"],
+      bridges: ["With that in mind, could we", "Because of this, would it be possible to", "Could you please", "Given this, I'd appreciate it if we could", "Would you be able to", "Let's"],
+      inconvenience: ["Sorry for the short notice on this.", "Appreciate your flexibility here.", "Apologies for the last-minute shift."],
+      lowFriction: ["Let me know if that works on your end.", "Happy to adjust if needed.", "Does that sound workable for you?"],
+      signoffs: ["Thanks,\n{sender}", "Best,\n{sender}", "Appreciate it,\n{sender}"]
+    },
+    desiGroup: {
+      greetings: ["Hey {name},", "Bhai {name},", "Hey guys,"],
+      openers: ["Quick scene—", "Ek chhota update hai—", "Just giving a heads-up,", "Scene ye hai ki", "Quick thing—", "Guys, small update:"],
+      bridges: ["Tum log please", "Can we", "Could you guys", "Please go ahead and", "Let's", "Ek kaam karo,"],
+      inconvenience: ["Sorry yaar last-minute change ke liye!", "Sorry for the sudden scene!", "My bad for the late update!"],
+      lowFriction: ["No tension if not possible, just ping!", "Bata dena if that works!", "Drop a text if anything changes."],
+      signoffs: ["— {sender}", "Thanks yaar!", "Cheers, {sender}"]
+    },
+    genzText: {
+      greetings: ["hey {name},", "yo {name},", "hi {name}!"],
+      openers: ["quick heads up—", "so slight situation:", "random update:", "lowkey stuck rn—", "fyi—", "quick thing:"],
+      bridges: ["any chance you could", "can we", "could u", "pls", "would u be down to", "let's"],
+      inconvenience: ["so sorry for the last min change!", "my bad!!", "hate to spring this last min!"],
+      lowFriction: ["no worries at all if not!", "zero pressure, lmk!", "totally fine if busy!"],
+      signoffs: ["— {sender}", "tysm!", "appreciate u!"]
+    }
+  };
+
+  function runOfflinePipeline() {
+    const rName = document.getElementById('recipientName').value.trim() || 'there';
+    const sName = document.getElementById('senderName').value.trim() || 'Me';
+    const dialect = document.getElementById('dialectSelect').value;
+    const replyingTo = document.getElementById('replyingToInput').value;
+    const warmth = parseInt(document.getElementById('warmthSlider').value, 10);
+    const brevity = parseInt(document.getElementById('brevitySlider').value, 10);
+
+    document.getElementById('warmthLabel').textContent = ["Direct", "Balanced", "Extra Warm"][warmth - 1];
+    document.getElementById('brevityLabel').textContent = ["Detailed", "Natural", "Ultra-Short"][brevity - 1];
+
+    const useContractions = dialect === 'indianAcademic' ? false : document.getElementById('optContractions').checked;
+    const stripCliches = document.getElementById('optStripCliches').checked;
+    const addAck = document.getElementById('optAcknowledge').checked;
+    const addLowFriction = document.getElementById('optLowFriction').checked;
+
+    const condObj = cleanText(document.getElementById('conditionInput').value, useContractions, stripCliches);
+    const actObj = cleanText(normalizeActionClause(document.getElementById('actionInput').value), useContractions, stripCliches);
+
+    const cond = condObj.text;
+    const act = actObj.text;
+
+    runToneAdvisor(cond, dialect, state.recipient);
+
+    const bank = dialectBanks[dialect] || dialectBanks.globalModern;
+    const s = state.seed;
+
+    let greeting = bank.greetings[s % bank.greetings.length].replace('{name}', rName);
+    if (state.dna.active && state.dna.greetingWord && dialect !== 'indianAcademic') {
+      greeting = `${state.dna.greetingWord} ${rName},`;
+    }
+
+    const replyAck = buildReplyAck(replyingTo, dialect);
+    const opener = bank.openers[s % bank.openers.length];
+    const bridge = bank.bridges[s % bank.bridges.length];
+    const ackLine = addAck ? ' ' + bank.inconvenience[s % bank.inconvenience.length] : '';
+    const frictionLine = addLowFriction ? ' ' + bank.lowFriction[s % bank.lowFriction.length] : '';
+    const signoff = bank.signoffs[s % bank.signoffs.length].replace('{sender}', sName);
+
+    const isEmail = state.channel === 'email';
+    const isChat = state.channel === 'groupText' || state.channel === 'dm';
+
+    ['A', 'B', 'C'].forEach(id => {
+      document.getElementById('subjBox' + id).style.display = isEmail ? 'block' : 'none';
+    });
+
+    const cleanSubj = upperFirst(cond.replace(/^(I was down with|I woke up with|I am|I'm|Our|My|Stuck in)\s+/i, '').replace(/[.!?]/g, '').split(' ').slice(0, 6).join(' '));
+    document.getElementById('subjA').textContent = dialect === 'indianAcademic' ? `Request regarding ${cleanSubj}` : `Quick update: ${cleanSubj}`;
+    document.getElementById('subjB').textContent = cleanSubj;
+    document.getElementById('subjC').textContent = `Update & Request — ${cleanSubj}`;
+
+    let bodyA = isChat
+      ? `${greeting} ${replyAck}${opener} ${lowerFirst(cond)} ${bridge} ${lowerFirst(act)}${ackLine}${frictionLine}`
+      : `${greeting}\n\n${replyAck}${opener} ${lowerFirst(cond)}${ackLine}\n\n${bridge} ${lowerFirst(act)}${frictionLine}\n\n${signoff}`;
+
+    let bodyB = isChat
+      ? `${greeting} ${replyAck}${upperFirst(cond)} Can we ${lowerFirst(act)}`
+      : `${greeting}\n\n${replyAck}${upperFirst(cond)} ${bridge} ${lowerFirst(act)}\n\n${signoff}`;
+
+    const empathyOpen = dialect === 'indianAcademic' ? 'I hope this message finds you in good health. ' : 'Hope you are doing well! ';
+    let bodyC = isChat
+      ? `${greeting} ${empathyOpen}${replyAck}Just wanted to share that ${lowerFirst(cond)}${ackLine} Whenever possible, could you ${lowerFirst(act)}${frictionLine}`
+      : `${greeting}\n\n${empathyOpen}${replyAck}I wanted to reach out personally because ${lowerFirst(cond)}${ackLine}\n\n${bridge} ${lowerFirst(act)}${frictionLine}\n\n${signoff}`;
+
+    if (brevity === 3) bodyA = bodyB;
+
+    if (state.dna.active && dialect !== 'indianAcademic') {
+      if (state.dna.lowercaseStart) bodyA = bodyA.charAt(0).toLowerCase() + bodyA.slice(1);
+      if (state.dna.emojis.length && isChat) bodyA += ' ' + state.dna.emojis[0];
+    }
+
+    document.getElementById('bodyA').textContent = bodyA.trim();
+    document.getElementById('bodyB').textContent = bodyB.trim();
+    document.getElementById('bodyC').textContent = bodyC.trim();
+
+    const words = bodyA.trim().split(/\s+/).length;
+    document.getElementById('activeEngineLabel').textContent = 'Offline Clause Engine';
+    document.getElementById('clicheCount').textContent = condObj.purged + actObj.purged;
+    document.getElementById('readTime').textContent = `${Math.max(2, Math.round(words / 3.8))}s`;
+  }
+
+  // Real AI Generation (Groq / OpenAI / Local Fine-Tuned Ollama)
+  async function generateAll() {
+    const provider = document.getElementById('aiProvider').value;
+    if (provider === 'offline') {
+      shufflePhrasing();
+      return;
+    }
+
+    const endpoint = document.getElementById('aiEndpoint').value.trim();
+    let model = document.getElementById('aiModel').value.trim();
+    const apiKey = document.getElementById('aiApiKey').value.trim();
+
+   
+
+    const btn = document.getElementById('generateBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Writing with AI...';
+
+    const channelMap = { email: 'email', slack: 'WhatsApp', groupText: 'WhatsApp', dm: 'WhatsApp' };
+    const toneMap = { official: 'formal', colleague: 'semi-formal', friend: 'casual', group: 'casual' };
+
+    const channel = channelMap[state.channel] || 'email';
+    const to = document.getElementById('recipientName').value.trim() || 'Recipient';
+    const tone = toneMap[state.recipient] || 'formal';
+    const cond = document.getElementById('conditionInput').value.trim();
+    const act = document.getElementById('actionInput').value.trim();
+    const reply = document.getElementById('replyingToInput').value.trim();
+    const sender = document.getElementById('senderName').value.trim();
+
+    let situation = `${cond} ${act}`.trim();
+    if (reply) situation = `Replying to "${reply}". ${situation}`;
+
+    const userPrompt = `Channel: ${channel}\nTo: ${to}\nTone: ${tone}\nSituation: ${situation}${sender ? `\nSender: ${sender}` : ''}`;
+
+    const systemPrompt = "You write messages for Indian college students (VIT-style campus life)...";
+
+const targetUrl = (!apiKey && provider !== 'ollama') ? '/api/chat' : endpoint;
+
+const headers = { 'Content-Type': 'application/json' };
+if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
+
+async function callChat(selectedModel, temp) {
+    const res = await fetch(targetUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          model: selectedModel,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ],
+          temperature: temp
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        const err = new Error(data.error?.message || `HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    }
+
+    try {
+      let firstResult;
+      try {
+        firstResult = await callChat(model, 0.4);
+      } catch (firstErr) {
+        if (firstErr.status === 404 && endpoint.includes('/chat/completions')) {
+          const modelsUrl = endpoint.replace('/chat/completions', '/models');
+          const mRes = await fetch(modelsUrl, { headers });
+          const mData = await mRes.json();
+          const validModel = (mData.data || []).find(m =>
+  (m.id.includes('llama') || m.id.includes('qwen') || m.id.includes('gpt-oss')) &&
+  !m.id.includes('guard')
+);
+          if (validModel) {
+            model = validModel.id;
+            document.getElementById('aiModel').value = model;
+            saveAiConfig();
+            firstResult = await callChat(model, 0.4);
+          } else {
+            throw firstErr;
+          }
+        } else {
+          throw firstErr;
+        }
+      }
+
+      const [resB, resC] = await Promise.all([
+        callChat(model, 0.7),
+        callChat(model, 0.95)
+      ]);
+
+      const results = [firstResult, resB, resC];
+      const cards = ['A', 'B', 'C'];
+
+      results.forEach((data, i) => {
+        let output = data.choices[0].message.content.trim();
+        const cardId = cards[i];
+
+        const subjMatch = output.match(/^Subject:\s*(.+)/i);
+        if (subjMatch) {
+          document.getElementById('subj' + cardId).textContent = subjMatch[1].trim();
+          output = output.replace(/^Subject:\s*.+\n+/i, '').trim();
+        }
+        document.getElementById('body' + cardId).textContent = output;
+      });
+
+      document.getElementById('activeEngineLabel').textContent = `${provider.toUpperCase()} (${model})`;
+    } catch (err) {
+      console.error('AI Error:', err);
+      runOfflinePipeline();
+      alert(`AI Error: ${err.message}\n\n(Switched to Offline Engine fallback)`);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '⚡ Write Message';
+    }
+  }
+  // Instant Refinement Chips
+  function quickRefine(variant, mode) {
+    const el = document.getElementById('body' + variant);
+    let txt = el.innerText.trim();
+    if (mode === 'shorter') {
+      const lines = txt.split('\n').filter(Boolean);
+      if (lines.length >= 3) {
+        el.textContent = `${lines[0]}\n\n${lines[1].split('.')[0]}.\n\n${lines[lines.length - 1]}`;
+      } else {
+        el.textContent = txt.split('.').slice(0, 2).join('.') + '.';
+      }
+    } else if (mode === 'softer') {
+      el.textContent = txt.replace(/^Hi ([^,\n]+),/i, 'Hi $1, hope your day is going smoothly!\n\n');
+    } else if (mode === 'hinglish') {
+      el.textContent = txt
+        .replace(/\bSorry for the\b/gi, 'Sorry yaar for the')
+        .replace(/\bLet me know\b/gi, 'Bata dena')
+        .replace(/\bThanks,\b/gi, 'Thanks yaar,');
+    }
+  }
+
+  // Follow-Up Ladder (Closes Workflow Loophole #2)
+  function loadFollowUp(variant, days) {
+    const rName = document.getElementById('recipientName').value.trim() || 'there';
+    const sName = document.getElementById('senderName').value.trim() || 'Me';
+    const subj = document.getElementById('subj' + variant).textContent;
+    const isAcademic = document.getElementById('dialectSelect').value === 'indianAcademic';
+
+    const msg = days === 2
+      ? (isAcademic
+          ? `Respected ${rName},\n\nI am writing to gently follow up on my previous email regarding "${subj}". Kindly let me know whenever you get a moment to review it.\n\nThanking you,\n${sName}`
+          : `Hi ${rName},\n\nJust bumping this up in your inbox in case it got buried—let me know your thoughts whenever you get a minute!\n\nThanks,\n${sName}`)
+      : (isAcademic
+          ? `Respected ${rName},\n\nApologies for following up once more regarding "${subj}". Since the deadline is approaching, I would be very grateful for your guidance on this.\n\nYours sincerely,\n${sName}`
+          : `Hi ${rName},\n\nChecking in one last time on this before I lock in next steps—no worries if things are hectic on your end!\n\nBest,\n${sName}`);
+
+    document.getElementById('body' + variant).textContent = msg;
+  }
+
+  // Voice Dictation
+  function dictate(targetId, btnId) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return alert('Speech recognition works in Chrome, Edge, or Safari.');
+    const btn = document.getElementById(btnId);
+    const rec = new SR();
+    btn.classList.add('recording');
+    rec.start();
+    rec.onresult = e => {
+      const f = document.getElementById(targetId);
+      f.value = (f.value + ' ' + e.results[0][0].transcript).trim();
+      runOfflinePipeline();
+    };
+    rec.onend = () => btn.classList.remove('recording');
+  }
+
+  function copyText(variant, btn) {
+    const isEmail = state.channel === 'email';
+    const subj = document.getElementById('subj' + variant).textContent;
+    const body = document.getElementById('body' + variant).innerText;
+    navigator.clipboard.writeText(isEmail ? `Subject: ${subj}\n\n${body}` : body).then(() => {
+      const orig = btn.innerHTML;
+      btn.innerHTML = '✓ Copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('copied'); }, 1500);
+    });
+  }
+
+  function openMail(variant) {
+    const to = encodeURIComponent(document.getElementById('recipientEmail').value.trim());
+    const subj = encodeURIComponent(document.getElementById('subj' + variant).textContent);
+    const body = encodeURIComponent(document.getElementById('body' + variant).innerText);
+    window.open(`mailto:${to}?subject=${subj}&body=${body}`, '_blank');
+  }
+
+  function openWhatsApp(variant) {
+    const phone = document.getElementById('recipientPhone').value.trim().replace(/\D/g, '');
+    const body = encodeURIComponent(document.getElementById('body' + variant).innerText);
+    const base = phone ? `https://wa.me/${phone}?text=${body}` : `https://wa.me/?text=${body}`;
+    window.open(base, '_blank');
+  }
+
+  loadAiConfig();
+  renderContacts();
+  runOfflinePipeline();
+</script>
+</body>
+<script>
+(function initOwnerAiBrain() {
+  if (new URLSearchParams(window.location.search).get('admin') === 'true') {
+    localStorage.setItem('sayit_owner_mode', '1');
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+
+  const btn = document.getElementById('btnAiSettings');
+  if (localStorage.getItem('sayit_owner_mode') === '1') {
+    if (btn) btn.style.display = 'inline-flex';
+  } else {
+    const drawer = document.getElementById('aiDrawer');
+    if (drawer) drawer.remove();
+  }
+})();
+</script>
+</body>
+</html>
