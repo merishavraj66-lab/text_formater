@@ -21,7 +21,7 @@
 * **Source Code Repository:** https://github.com/merishavraj66-lab/text_formater
 * **Serverless Proxy Function:** https://github.com/merishavraj66-lab/text_formater/blob/main/netlify/functions/chat.js
 * **Netlify Redirect Config:** https://github.com/merishavraj66-lab/text_formater/blob/main/netlify.toml
-* **Author Blog:** https://rishavraj-vit.blogspot.com
+
 
 ---
 
