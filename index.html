@@ -666,18 +666,18 @@
           <label style="font-size:0.75rem; color:var(--text-muted);">Provider / Endpoint</label>
           <select id="aiProvider" onchange="updateAiPresets()">
             <option value="offline">Offline Smart Rules (Zero API Needed)</option>
-            <option value="groq">Groq Cloud API (Free & Instant)</option>
+            <option value="groq" selected>Groq Cloud API (Free & Instant)</option>
             <option value="ollama">Local Fine-Tuned Model (Ollama localhost:11434)</option>
             <option value="custom">Custom OpenAI-Compatible URL</option>
           </select>
         </div>
         <div>
           <label style="font-size:0.75rem; color:var(--text-muted);">API Endpoint URL</label>
-          <input type="text" id="aiEndpoint" value="https://api.groq.com/openai/v1/chat/completions" />
+          <input type="text" id="aiEndpoint" value="/api/chat" />
         </div>
         <div>
           <label style="font-size:0.75rem; color:var(--text-muted);">Model Name</label>
-          <input type="text" id="aiModel" value="llama-3.3-70b-versatile" />
+          <input type="text" id="aiModel" value="openai/gpt-oss-20b" />
         </div>
       </div>
       <div class="input-row-2" style="margin-top:10px;">
@@ -1371,15 +1371,10 @@
 
   // Real AI Generation (Groq / OpenAI / Local Fine-Tuned Ollama)
   async function generateAll() {
-    const provider = document.getElementById('aiProvider').value;
-    if (provider === 'offline') {
-      shufflePhrasing();
-      return;
-    }
-
-    const endpoint = document.getElementById('aiEndpoint').value.trim();
-    let model = document.getElementById('aiModel').value.trim();
-    const apiKey = document.getElementById('aiApiKey').value.trim();
+    const provider = document.getElementById('aiProvider')?.value || 'groq';
+const endpoint = (document.getElementById('aiEndpoint')?.value || '').trim();
+let model = (document.getElementById('aiModel')?.value || 'openai/gpt-oss-20b').trim();
+const apiKey = (document.getElementById('aiApiKey')?.value || '').trim();
 
    
 
@@ -1405,8 +1400,8 @@
 
     const systemPrompt = "You write messages for Indian college students (VIT-style campus life)...";
 
-const targetUrl = (!apiKey && provider !== 'ollama') ? '/api/chat' : endpoint;
 
+const targetUrl = (!apiKey && provider !== 'ollama') ? '/api/chat' : (endpoint || '/api/chat');
 const headers = { 'Content-Type': 'application/json' };
 if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
 
